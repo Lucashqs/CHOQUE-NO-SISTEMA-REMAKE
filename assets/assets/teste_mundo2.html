@@ -1,0 +1,1615 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0,
+maximum-scale=1.0, user-scalable=no">
+
+<title>Choque no Sistema Remake — Mundo 2</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: #070a16;
+    color: white;
+    font-family: Arial, sans-serif;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.jogo {
+    position: relative;
+    width: min(100vw, 177.7778dvh);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    touch-action: none;
+}
+
+.hud {
+    position: absolute;
+    left: 2%;
+    top: 2%;
+
+    background: rgba(7, 11, 28, 0.85);
+    padding: 8px 12px;
+
+    border: 1px solid #ad8cff;
+    border-radius: 8px;
+
+    font-size: clamp(10px, 1.7vw, 17px);
+    pointer-events: none;
+}
+
+.controles {
+    position: absolute;
+    bottom: 4%;
+    left: 2%;
+
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    background: rgba(24, 43, 94, 0.86);
+    color: white;
+
+    border: 2px solid #6ebcff;
+    border-radius: 10px;
+
+    padding: 12px 20px;
+    font-weight: bold;
+
+    touch-action: none;
+    user-select: none;
+}
+
+/* HUD RESPONSIVA DO HERÓI */
+
+.hud {
+    position: absolute;
+    top: 2%;
+    left: 2%;
+    width: clamp(85px, 20cqw, 200px);
+    text-align: left;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 8px;
+    padding: clamp(4px, 0.8cqw, 10px);
+    font-size: clamp(9px, 1.5cqw, 15px);
+    pointer-events: none;
+    z-index: 6;
+}
+
+.barra {
+    height: 12px;
+    background: #333;
+    border: 1px solid white;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 5px;
+}
+
+#vidaPreenchimento {
+    width: 100%;
+    height: 100%;
+    background: #22c55e;
+}
+
+@media (max-width: 650px) {
+    .hud {
+        padding: 5px;
+    }
+
+    .barra {
+        height: 8px;
+    }
+}
+
+/* GAME OVER — MUNDO 2 */
+
+#gameOver {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+
+    background: rgba(4, 8, 20, 0.90);
+
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+}
+
+#gameOver.visivel {
+    display: flex;
+}
+
+#gameOver h1 {
+    margin: 0;
+    color: #ef4444;
+    font-size: clamp(30px, 7vw, 70px);
+    text-shadow: 0 0 25px #dc2626;
+    letter-spacing: 4px;
+}
+
+#gameOver p {
+    margin: 0;
+    color: #e2e8f0;
+    font-size: clamp(12px, 2.5vw, 20px);
+}
+
+#reiniciar {
+    min-width: 150px;
+    min-height: 45px;
+    padding: 10px 20px;
+
+    background: #15803d;
+    border: 2px solid #4ade80;
+    border-radius: 12px;
+
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* =====================================
+   MUNDO 2 — MENSAGEM JOGO SALVO
+===================================== */
+
+#mensagemJogoSalvo {
+    display: none;
+    position: absolute;
+    top: 18%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9;
+
+    color: #4ade80;
+    font-size: clamp(18px, 3.5cqw, 34px);
+    font-weight: bold;
+    letter-spacing: 3px;
+    white-space: nowrap;
+
+    text-shadow:
+        0 0 10px #22c55e,
+        0 0 20px #16a34a;
+
+    pointer-events: none;
+}
+
+#mensagemJogoSalvo.visivel {
+    display: block;
+    animation: piscarJogoSalvo 0.4s infinite alternate;
+}
+
+@keyframes piscarJogoSalvo {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0.25;
+    }
+}
+
+
+.jogo {container-type:inline-size}
+.controles {right:2%; flex-wrap:wrap; justify-content:center; gap:clamp(3px,.7cqw,9px); z-index:7; bottom:2%}
+.controles button {padding:clamp(5px,1.1cqw,12px) clamp(6px,1.5cqw,17px); font-size:clamp(9px,1.6cqw,15px); min-height:30px; cursor:pointer}
+.controles button:active {background:#1474b8}
+.controles button:disabled {opacity:.38}
+.energia-hud {position:absolute;top:14%;left:2%;z-index:6;width:clamp(100px,22cqw,210px);font-size:clamp(9px,1.5cqw,15px);font-weight:bold;text-shadow:0 1px 3px black;pointer-events:none}
+.energia-trilha {height:clamp(7px,1.5cqw,12px);background:#172038;border:1px solid #93c5fd;border-radius:5px;overflow:hidden;margin-top:3px}
+#energiaBarra {height:100%;width:100%;background:#38bdf8}
+.pausar{position:absolute;top:2%;left:50%;right:auto;transform:translateX(-50%);z-index:8;box-sizing:border-box;width:min(110px,18cqw);height:clamp(24px,5cqw,36px);padding:0;display:flex;align-items:center;justify-content:center;background:rgba(18,60,114,.9);color:white;border:2px solid #38bdf8;border-radius:10px;font-size:clamp(10px,1.6cqw,16px);font-weight:bold;cursor:pointer;touch-action:manipulation;white-space:nowrap;}
+#pausaOverlay {display:none;position:absolute;inset:0;z-index:8;background:#030712d9;align-items:center;justify-content:center;flex-direction:column;font-size:clamp(24px,5cqw,46px);font-weight:bold;pointer-events:none}
+#pausaOverlay.visivel {display:flex}
+#pausaOverlay small {font-size:clamp(10px,2cqw,16px);font-weight:normal;margin-top:10px}
+@media(max-width:700px){.controles{bottom:1%;}.controles button{padding:4px 6px;}}
+
+/* MENU PAUSE — MESMO ESTILO DO MUNDO 1 */
+#menuPause{position:absolute;inset:0;z-index:20;background:rgba(2,10,30,.94);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px}
+#menuPause[hidden]{display:none}
+#menuPause h2{color:#7dd3fc;font-size:clamp(20px,4cqw,38px);text-shadow:0 0 20px #0284c7;margin:0 0 12px}
+#menuPause button{width:min(50%,280px);min-height:42px;background:#123c72;color:white;border:2px solid #38bdf8;border-radius:12px;font-size:clamp(11px,2cqw,18px);font-weight:bold;cursor:pointer;touch-action:manipulation}
+#menuPause button:active{background:#1674bc}
+
+</style>
+<link rel="stylesheet" href="botoes_neon.css">
+<script src="js/audio.js"></script>
+<script src="js/audio_interface.js"></script>
+<script src="js/audio_heroi.js"></script>
+<script src="js/audio_sombras.js"></script>
+</head>
+
+<body>
+
+<div class="jogo">
+
+    <canvas
+        id="canvas"
+        width="960"
+        height="540">
+    </canvas>
+
+    <!-- HUD ORIGINAL DO MUNDO 1 -->
+    <div class="hud">
+        <strong>HERÓI</strong>
+
+        <div class="barra">
+            <div id="vidaPreenchimento"></div>
+        </div>
+
+        <span id="vidaTexto">100 / 100 HP</span>
+    </div>
+
+    <!-- MUNDO 2 — MENSAGEM DE CHECKPOINT -->
+    <div id="mensagemJogoSalvo">
+        JOGO SALVO
+    </div>
+
+<!-- GAME OVER — MUNDO 2 -->
+    <div id="gameOver">
+        <h1>GAME OVER</h1>
+
+        <p>O herói foi derrotado!</p>
+
+        <button id="reiniciar">
+            TENTAR NOVAMENTE
+        </button>
+    </div>
+
+    <div class="energia-hud">ENERGIA <span id="energiaTexto">100 / 100 EN</span><div class="energia-trilha"><div id="energiaBarra"></div></div></div>
+    <div id="menuPause" hidden>
+        <h2>JOGO PAUSADO</h2>
+        <button id="btnContinuarJogo" type="button">CONTINUAR JOGO</button>
+        <button id="btnVoltarMenu" type="button">VOLTAR AO MENU</button>
+    </div>
+    <button id="pausar" class="pausar">⏸ PAUSE</button>
+<div class="controles">
+
+        <button id="esquerda">◀</button>
+
+        <button id="direita">▶</button>
+
+        <button id="pular">PULO</button>
+
+        <!-- BOTÃO DE SOCO ELÉTRICO -->
+        <button id="ataque1">ATQ 1</button>
+        <button id="ataque2">ATQ 2</button>
+        
+        <button id="recarregar">ENERGIA</button>
+        <button id="super">SUPER</button>
+
+    </div>
+
+</div>
+
+<!-- ARQUIVOS DO MUNDO 2 -->
+
+<script src="js/mundo2.js"></script>
+
+<script src="js/animacoes.js"></script>
+
+<!-- SISTEMA DE COMBATE DO HERÓI -->
+<script src="js/combate.js"></script>
+
+<script src="js/assassinos_sombras.js"></script>
+
+<script src="js/senhor_das_sombras.js"></script>
+
+<script>
+
+"use strict";
+
+// =====================================
+// CANVAS
+// =====================================
+
+const canvas =
+    document.getElementById("canvas");
+
+const ctx =
+    canvas.getContext("2d");
+
+// =====================================
+// CONTROLES
+// =====================================
+
+const teclas = {};
+Mundo2.cenarioCompletoImagem.addEventListener("error", () => console.error("Imagem do Mundo 2 não encontrada"), {once:true});
+if (Mundo2.cenarioCompletoImagem.complete && !Mundo2.cenarioCompletoImagem.naturalWidth) console.error("Imagem do Mundo 2 não encontrada");
+
+// =====================================
+// HERÓI
+// =====================================
+
+const heroi = {
+
+    x: 200,
+    y: 855,
+
+    largura: 32,
+    altura: 55,
+
+    vx: 0,
+    vy: 0,
+
+    noChao: true,
+
+    voando: false,
+    subindoEscada: false,
+
+    pulosRestantes: 2
+
+};
+
+// =====================================
+// MUNDO 2 — SISTEMA DE VIDA DO HERÓI
+// =====================================
+
+const vidaHeroi = {
+    valor: 100,
+    maxima: 100,
+    tempoDano: 0
+};
+
+// =====================================
+// MUNDO 2 — SISTEMA DE GAME OVER
+// =====================================
+
+let gameOver = false;
+let tempoMorte = 0;
+
+const DURACAO_MORTE = 1450; // Permitir exibir os 7 frames de death (7 x 160 ms).
+
+// =====================================
+// MUNDO 2 — SISTEMA DE CHECKPOINTS
+// =====================================
+
+const CHAVE_CHECKPOINT_MUNDO2 =
+    "choque_remake_mundo2_checkpoint";
+
+const checkpointsMundo2 = {
+    1: 200,
+    2: 1250,
+    3: 2450,
+    4: 3650
+};
+
+let checkpointAtualMundo2 = 1;
+
+// =====================================
+// MUNDO 2 — CARREGAR CHECKPOINT
+// =====================================
+
+function carregarCheckpointMundo2() {
+
+    const salvo = Number(
+        localStorage.getItem(CHAVE_CHECKPOINT_MUNDO2)
+    );
+
+    if (
+        !Number.isInteger(salvo) ||
+        salvo < 1 ||
+        salvo > 4
+    ) {
+        return 1;
+    }
+
+    return salvo;
+}
+
+// =====================================
+// MUNDO 2 — EXIBIR MENSAGEM JOGO SALVO
+// =====================================
+
+let temporizadorJogoSalvo = null;
+
+function mostrarMensagemJogoSalvo() {
+window.AudioInterface?.tocar("checkpoint");
+
+    const mensagem = document.getElementById(
+        "mensagemJogoSalvo"
+    );
+
+    if (!mensagem) return;
+
+    // Reiniciar a animação
+    mensagem.classList.remove("visivel");
+
+    void mensagem.offsetWidth;
+
+    mensagem.classList.add("visivel");
+
+    // Cancelar temporizador anterior
+    if (temporizadorJogoSalvo !== null) {
+        clearTimeout(temporizadorJogoSalvo);
+    }
+
+    // Esconder após 2 segundos
+    temporizadorJogoSalvo = setTimeout(() => {
+
+        mensagem.classList.remove("visivel");
+
+        temporizadorJogoSalvo = null;
+
+    }, 2000);
+}
+
+function atualizarCheckpointMundo2() {
+
+    if (vidaHeroi.valor <= 0 || gameOver) {
+        return;
+    }
+
+    const areaAtual = Mundo2.obterArea(heroi.x);
+
+    if (!areaAtual) return;
+
+    const numeroArea = areaAtual.numero;
+
+    if (
+        numeroArea >= 1 &&
+        numeroArea <= 4 &&
+        numeroArea > checkpointAtualMundo2
+    ) {
+
+        checkpointAtualMundo2 = numeroArea;
+
+        localStorage.setItem(
+            CHAVE_CHECKPOINT_MUNDO2,
+            String(checkpointAtualMundo2)
+        );
+
+        // Mostrar confirmação visual do salvamento
+        mostrarMensagemJogoSalvo();
+
+    }
+}
+
+function mostrarGameOver() {
+
+    if (gameOver) return;
+
+    gameOver = true;
+window.AudioInterface?.tocar("game_over");
+
+    document
+        .getElementById("gameOver")
+        .classList.add("visivel");
+
+    // Soltar todos os controles
+    Object.keys(teclas).forEach(
+        tecla => teclas[tecla] = false
+    );
+}
+
+// =====================================
+// MUNDO 2 — ATUALIZAR BARRA DE VIDA
+// =====================================
+
+function atualizarHUDVida() {
+
+    const preenchimento =
+        document.getElementById("vidaPreenchimento");
+
+    const textoVida =
+        document.getElementById("vidaTexto");
+
+    if (!preenchimento || !textoVida) return;
+
+    const percentual = Math.max(
+        0,
+        Math.min(
+            100,
+            (vidaHeroi.valor / vidaHeroi.maxima) * 100
+        )
+    );
+
+    preenchimento.style.width = percentual + "%";
+
+    preenchimento.style.background =
+        percentual > 50
+            ? "#22c55e"
+            : percentual > 25
+                ? "#f59e0b"
+                : "#ef4444";
+
+    textoVida.textContent =
+        vidaHeroi.valor +
+        " / " +
+        vidaHeroi.maxima +
+        " HP";
+}
+
+// =====================================
+// INICIALIZAR ANIMAÇÕES ORIGINAIS
+// =====================================
+
+AnimacoesHeroi.iniciar();
+
+// =====================================
+// MUNDO 2 — ASSASSINOS DAS SOMBRAS
+// =====================================
+
+AssassinosSombras.iniciar();
+
+// =====================================
+// MUNDO 2 — RESTAURAR POSIÇÃO SALVA
+// =====================================
+
+const reinicioCheckpoint = sessionStorage.getItem(
+    "mundo2_reiniciar_checkpoint"
+);
+
+if (reinicioCheckpoint !== null) {
+
+    sessionStorage.removeItem(
+        "mundo2_reiniciar_checkpoint"
+    );
+
+    const areaSalva = carregarCheckpointMundo2();
+
+    checkpointAtualMundo2 = areaSalva;
+
+    heroi.x = checkpointsMundo2[areaSalva];
+
+    heroi.vx = 0;
+    heroi.vy = 0;
+
+    vidaHeroi.valor = vidaHeroi.maxima;
+    vidaHeroi.tempoDano = 0;
+
+}
+
+// =====================================
+// CUTSCENE — O SENHOR DAS SOMBRAS
+// Continuação do diálogo com o primeiro Assassino no Mundo 1.
+// =====================================
+const falasEncontroSombras = [
+    { personagem: "HERÓI", texto: "Então era aqui que vocês estavam escondidos... Derrotei todos os seus assassinos!" },
+    { personagem: "SENHOR DAS SOMBRAS", texto: "Eu sei. Observei cada batalha desde que você derrotou o Raio de Fogo." },
+    { personagem: "HERÓI", texto: "Foi você quem mandou aquele assassino me desafiar na cidade?" },
+    { personagem: "SENHOR DAS SOMBRAS", texto: "Ele avisou que algo esperava nas profundezas. Esse algo sou eu: o Senhor das Sombras." },
+    { personagem: "HERÓI", texto: "Então você também está ligado ao cientista que criou nossos poderes!" },
+    { personagem: "SENHOR DAS SOMBRAS", texto: "O mesmo laboratório nos transformou. Mas, diferente de você, eu abracei a escuridão." },
+    { personagem: "HERÓI", texto: "Não importa o que ele fez conosco. Eu vou impedir vocês!" },
+    { personagem: "SENHOR DAS SOMBRAS", texto: "Você venceu o fogo... Agora descubra se sua eletricidade pode iluminar as sombras!" },
+    { personagem: "HERÓI", texto: "Então venha! Eu não vou recuar!" }
+];
+// CUTSCENE PÓS-DERROTA — GANCHO PARA O MUNDO 3
+const falasVitoriaSombras = [
+    {personagem:'SENHOR DAS SOMBRAS',texto:'Impossível... Sua eletricidade atravessou até as minhas sombras...'},
+    {personagem:'HERÓI',texto:'Acabou. Agora me diga onde está o cientista que fez isso conosco!'},
+    {personagem:'SENHOR DAS SOMBRAS',texto:'Você ainda não entendeu... Nós éramos apenas parte do experimento.'},
+    {personagem:'HERÓI',texto:'Então ele está por trás de tudo. Onde posso encontrá-lo?'},
+    {personagem:'SENHOR DAS SOMBRAS',texto:'Volte à origem... ao laboratório. Lá estão as respostas que você procura.'},
+    {personagem:'HERÓI',texto:'Eu vou encontrá-lo. E vou acabar com esses experimentos de uma vez por todas!'},
+    {personagem:'SENHOR DAS SOMBRAS',texto:'Então prepare-se... O verdadeiro confronto ainda está por vir...'}
+];
+let cutsceneVitoriaAtiva=false;
+let cutsceneVitoriaConcluida=false;
+let animacaoMorteChefeAtiva=false;
+let falaVitoriaAtual=0;
+const telaFase2Completa=document.createElement('div');
+telaFase2Completa.id='telaFase2Completa';
+telaFase2Completa.style.cssText='position:absolute;inset:0;z-index:45;display:none;flex-direction:column;justify-content:center;align-items:center;gap:15px;background:rgba(2,4,19,.93);color:white;text-align:center;';
+telaFase2Completa.innerHTML='<h1 style="color:#c084fc;font-size:clamp(24px,5vw,48px);text-shadow:0 0 22px #9333ea">FASE 2 COMPLETA!</h1><p style="font-size:clamp(13px,2vw,20px)">O Senhor das Sombras foi derrotado!</p><button id="avancarMundo3" style="padding:12px 24px;background:#581c87;border:2px solid #c084fc;border-radius:10px;color:white;font-weight:bold">AVANÇAR</button><button id="voltarMenuVitoria" style="padding:12px 24px;background:#123c72;border:2px solid #38bdf8;border-radius:10px;color:white;font-weight:bold">VOLTAR AO MENU</button>';
+canvas.parentElement.appendChild(telaFase2Completa);
+let transicaoMundo3Ativa=false;
+telaFase2Completa.querySelector('#avancarMundo3').addEventListener('click',()=>{
+    if(transicaoMundo3Ativa)return;
+    transicaoMundo3Ativa=true;
+    window.AudioJogo?.pararTudo();
+    telaFase2Completa.querySelectorAll('button').forEach(b=>b.disabled=true);
+    const fade=document.createElement('div');
+    fade.style.cssText='position:fixed;inset:0;background:#000;opacity:0;z-index:2147483647;transition:opacity 2000ms linear;pointer-events:auto';
+    document.body.appendChild(fade);
+    window.addEventListener('keydown',e=>{e.preventDefault();e.stopImmediatePropagation();},true);
+    setTimeout(()=>{fade.style.opacity='1';setTimeout(()=>{window.location.href='teste_mundo3.html?entrada=mundo2';},2000);},2000);
+});
+telaFase2Completa.querySelector('#voltarMenuVitoria').addEventListener('click',()=>{window.location.href='index.html';});
+function iniciarCutsceneVitoriaSombras(){
+    if(cutsceneVitoriaAtiva||cutsceneVitoriaConcluida)return;
+    cutsceneVitoriaAtiva=true;
+    falaVitoriaAtual=0;
+    Object.keys(teclas).forEach(k=>teclas[k]=false);
+    heroi.vx=0;heroi.vy=0;
+    projeteisMundo2.length=0;
+    painelEncontroSombras.style.display='flex';
+    mostrarFalaSombras();
+}
+let entradaChefeCorrendo = false;
+let cutsceneChefeAtiva = false;
+let cutsceneChefeConcluida = false;
+let falaEncontroAtual = 0;
+
+const painelEncontroSombras = document.createElement('div');
+painelEncontroSombras.id = 'dialogoSenhorSombras';
+painelEncontroSombras.hidden = true;
+painelEncontroSombras.style.cssText = 'position:absolute;top:24%;left:6%;right:6%;z-index:30;display:none;align-items:flex-start;justify-content:center;pointer-events:auto;';
+painelEncontroSombras.innerHTML = '<div style="width:100%;max-width:900px;background:rgba(5,8,23,.94);border:2px solid #a855f7;border-radius:12px;padding:9px 15px;box-shadow:0 0 20px #7e22ce88"><div id="nomeFalaSombras" style="font-weight:bold;color:#c084fc;font-size:clamp(12px,2.4vw,19px)"></div><div id="textoFalaSombras" style="margin:8px 0;color:white;font-size:clamp(12px,2.2vw,19px);line-height:1.35"></div><div style="text-align:right;font-size:clamp(10px,1.5vw,14px);color:#bfc6df">TOQUE / ENTER / ESPAÇO PARA CONTINUAR ▶</div></div>';
+canvas.parentElement.appendChild(painelEncontroSombras);
+function mostrarFalaSombras() {window.AudioInterface?.tocar("dialogo");
+    const fala = cutsceneVitoriaAtiva ? falasVitoriaSombras[falaVitoriaAtual] : falasEncontroSombras[falaEncontroAtual];
+    painelEncontroSombras.querySelector('#nomeFalaSombras').textContent = fala.personagem;
+    painelEncontroSombras.querySelector('#textoFalaSombras').textContent = fala.texto;
+}
+function avancarFalaSombras() {
+    if(cutsceneVitoriaAtiva){
+        falaVitoriaAtual++;
+        if(falaVitoriaAtual>=falasVitoriaSombras.length){
+            cutsceneVitoriaAtiva=false;
+            painelEncontroSombras.style.display='none';
+            animacaoMorteChefeAtiva=SenhorDasSombras.iniciarMorte();
+            if (!animacaoMorteChefeAtiva) {
+                cutsceneVitoriaConcluida=true;
+                telaFase2Completa.style.display='flex';window.AudioInterface?.tocar("fase_completa");
+            }
+        }else mostrarFalaSombras();
+        return;
+    }
+    if (!cutsceneChefeAtiva) return;
+    falaEncontroAtual++;
+    if (falaEncontroAtual >= falasEncontroSombras.length) {
+        cutsceneChefeAtiva = false;
+        cutsceneChefeConcluida = true;
+        painelEncontroSombras.style.display = 'none';
+        ultimo = performance.now();
+        return;
+    }
+    mostrarFalaSombras();
+}
+painelEncontroSombras.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation(); avancarFalaSombras();
+});
+window.addEventListener('keydown', e => {
+    if (!(cutsceneChefeAtiva || cutsceneVitoriaAtiva) || !['Enter','Space'].includes(e.code) || e.repeat) return;
+    e.preventDefault(); e.stopImmediatePropagation(); avancarFalaSombras();
+}, true);
+function iniciarDialogoSenhorDasSombras() {
+    entradaChefeCorrendo = false;
+    cutsceneChefeAtiva = true;
+    falaEncontroAtual = 0;
+    SenhorDasSombras.pararEntrada();
+    mostrarFalaSombras();
+    painelEncontroSombras.style.display = 'flex';
+}
+function verificarEntradaSenhorDasSombras() {
+    if (cutsceneChefeConcluida || cutsceneChefeAtiva || entradaChefeCorrendo ||
+        gameOver || vidaHeroi.valor <= 0 || heroi.x < 3600) return;
+    if (!AssassinosSombras.podeIniciarChefao()) return;
+    // Surge do lado direito da câmera e corre até tocar o herói, como Raio de Fogo.
+    const area = Mundo2.obterArea(heroi.x + heroi.largura / 2);
+    const cameraX = Math.max(area.inicio,
+        Math.min(area.fim - canvas.width, heroi.x - canvas.width * 0.35));
+    const posicaoEntrada = Math.min(4750, Math.max(heroi.x + 260, cameraX + canvas.width + 60));
+    if (SenhorDasSombras.iniciarEntrada(posicaoEntrada)) {
+        entradaChefeCorrendo = true;window.AudioInterface?.tocar("entrada_chefao");
+        Object.keys(teclas).forEach(tecla => teclas[tecla] = false);
+        heroi.vx = 0;
+        heroi.vy = 0;
+    }
+}
+// =====================================
+// TEMPO DO JOGO
+// =====================================
+
+let ultimo = performance.now();
+
+let puloAnterior = false;
+let pausado = false;
+const energiaHeroi = {valor:100,maxima:100};
+const projeteisMundo2 = [];
+let ataque2Anterior = false, superAnterior = false;
+let recarregando = false;
+let superTempo = 0, superLancou = false;
+// Frame 16 original do Mundo 1: a onda é uma sprite, não uma elipse desenhada.
+const spriteSuperOndaMundo2 = new Image();
+spriteSuperOndaMundo2.src = 'sprites/heroi/super_onda_eletrica/onda_eletrica_16.png';
+let identificadorProjetil = 100000;
+function podeAgir() {return !entradaChefeCorrendo && !cutsceneChefeAtiva && !cutsceneVitoriaAtiva && !cutsceneVitoriaConcluida && !pausado && !gameOver && vidaHeroi.valor > 0 && !AnimacoesHeroi.morrendo;}
+function mudarPausa() {
+    if(gameOver||cutsceneVitoriaAtiva||cutsceneVitoriaConcluida)return;
+    pausado=!pausado;if(pausado) window.AudioJogo?.pausar(); else {window.AudioJogo?.retomar();window.AudioInterface?.tocar("botao");}
+    document.getElementById('menuPause').hidden=!pausado;
+    if(pausado){Object.keys(teclas).forEach(k=>teclas[k]=false);ataque2Anterior=false;superAnterior=false;window.ataque1PressionadoAnterior=false;}
+    ultimo=performance.now();
+}
+document.getElementById('pausar').addEventListener('click',mudarPausa);
+document.getElementById('btnContinuarJogo').addEventListener('click',()=>{if(pausado)mudarPausa();});
+document.getElementById('btnVoltarMenu').addEventListener('click',()=>{window.location.href='index.html';});
+function atualizarEnergiaUI(){
+    document.getElementById('energiaTexto').textContent=Math.floor(energiaHeroi.valor)+' / '+energiaHeroi.maxima+' EN';
+    document.getElementById('energiaBarra').style.width=(energiaHeroi.valor/energiaHeroi.maxima*100)+'%';
+    document.getElementById('ataque1').disabled=recarregando;
+    document.getElementById('ataque2').disabled=recarregando||energiaHeroi.valor<20;
+    document.getElementById('super').disabled=recarregando||energiaHeroi.valor<energiaHeroi.maxima;
+}
+function criarProjetil(tipo){
+    window.AudioHeroi?.disparo(tipo);
+    const direcao=AnimacoesHeroi.direcao===-1?-1:1;
+    projeteisMundo2.push({tipo,direcao,x:heroi.x+heroi.largura/2+direcao*(tipo==='bola'?49:22),y:tipo==='bola'?heroi.y+heroi.altura-110+14+110*0.45:heroi.y+24,
+       w:tipo==='super'?330:22,h:tipo==='super'?130:22,vel:tipo==='super'?12:10,
+       dano:tipo==='super'?70:20,id:++identificadorProjetil,vida:tipo==='super'?Infinity:550/10*16.6667,atingidos:new Set()});
+}
+function atualizarProjeteis(dt,fator){
+    for(let i=projeteisMundo2.length-1;i>=0;i--){
+        const p=projeteisMundo2[i];const anteriorX=p.x;p.x+=p.direcao*p.vel*fator;p.vida-=dt;
+        // Calcular o limite dentro deste escopo: a variável do loop
+        // principal não é acessível nesta função.
+        let ultimaAreaLiberadaProjeteis = 0;
+        for (let area = 0; area < 3; area++) {
+            if (AssassinosSombras.areaConcluida(area)) {
+                ultimaAreaLiberadaProjeteis = area + 1;
+            } else {
+                break;
+            }
+        }
+        const limiteArea = (ultimaAreaLiberadaProjeteis + 1) * 1200;
+        if(p.x < 0 || p.x > Math.min(Mundo2.largura,limiteArea)){projeteisMundo2.splice(i,1);continue;}
+        // A bola nasce na mao (visual), mas os assassinos usam uma caixa
+        // de corpo 40px mais baixa que a do heroi. Compensar apenas a
+        // hitbox de impacto, sem deslocar o sprite para o chao.
+        const hitbox={x:Math.min(anteriorX,p.x)-p.w/2,
+            y:p.y-p.h/2,
+            w:Math.abs(p.x-anteriorX)+p.w,
+            h:p.tipo==='bola'?p.h+40:p.h,
+            dano:p.dano,tipo:p.tipo,direcao:p.direcao};
+        // Na Super Onda, somente a ponta dianteira causa impacto.
+        // Usar o deslocamento entre quadros evita atravessar inimigos rápidos.
+        let hitboxImpacto = hitbox;
+        if (p.tipo === 'super') {
+            const pontaAnterior = anteriorX + p.direcao * (330 / 2);
+            const pontaAtual = p.x + p.direcao * (330 / 2);
+            hitboxImpacto = {
+                x: Math.min(pontaAnterior, pontaAtual) - 10,
+                y: p.y - p.h / 2,
+                w: Math.abs(pontaAtual - pontaAnterior) + 20,
+                h: p.h,
+                dano: p.dano,
+                tipo: 'super',
+                direcao: p.direcao
+            };
+        }
+        // Borda visível da câmera, sempre dentro da área atual do herói.
+        const areaVisivel = Mundo2.obterArea(heroi.x + heroi.largura / 2);
+        const cameraDaArea = Math.max(areaVisivel.inicio, Math.min(areaVisivel.fim - canvas.width, heroi.x - canvas.width * 0.35));
+        hitboxImpacto.limiteEmpurraoEsquerdo = Math.max(areaVisivel.inicio, cameraDaArea);
+        hitboxImpacto.limiteEmpurraoDireito = Math.min(areaVisivel.fim, cameraDaArea + canvas.width);
+        const atingidos=AssassinosSombras.receberAtaque(hitboxImpacto,p.id)||[];
+        atingidos.forEach(id=>p.atingidos.add(id));
+        // A SUPER atravessa os Assassinos: causa dano uma vez por disparo
+        // (controlado pelo id do ataque) e continua visível enquanto os empurra.
+        // Contra o chefão, a onda continua desaparecendo no impacto.
+        if(window.SenhorDasSombras && typeof SenhorDasSombras.receberAtaque==='function') {
+            // A sprite do frame 16 tem 330px e p.x representa seu centro.
+            // Para a SUPER, detectar apenas a ponta dianteira (e seu trajeto
+            // entre dois quadros), evitando que o centro atravesse o chefao.
+            let hitboxChefe = hitbox;
+            if (p.tipo === 'super') {
+                const metadeVisual = 330 / 2;
+                const pontaAnterior = anteriorX + p.direcao * metadeVisual;
+                const pontaAtual = p.x + p.direcao * metadeVisual;
+                const margemPonta = 10;
+                hitboxChefe = {
+                    x: Math.min(pontaAnterior, pontaAtual) - margemPonta,
+                    y: p.y - p.h / 2,
+                    w: Math.abs(pontaAtual - pontaAnterior) + margemPonta * 2,
+                    h: p.h,
+                    dano: p.dano,
+                    tipo: 'super',
+                    direcao: p.direcao
+                };
+            }
+            const acertouChefe = SenhorDasSombras.receberAtaque(hitboxChefe,p.id);
+            // Tanto a bola quanto a SUPER desaparecem imediatamente no acerto.
+            if (acertouChefe && (p.tipo === 'bola' || p.tipo === 'super')) {
+                projeteisMundo2.splice(i,1);
+                continue;
+            }
+        }
+        // A Super Onda só desaparece quando sua ponta atinge a borda
+        // visível da câmera, ou quando colide com o chefão (acima).
+        const pontaOnda = p.x + p.direcao * (p.w / 2);
+        const chegouBorda = p.tipo === 'super' && (p.direcao > 0
+            ? pontaOnda >= hitboxImpacto.limiteEmpurraoDireito
+            : pontaOnda <= hitboxImpacto.limiteEmpurraoEsquerdo);
+        if (chegouBorda || p.vida<=0 || (p.tipo==='bola'&&atingidos.length))
+            projeteisMundo2.splice(i,1);
+    }
+}
+function desenharProjeteis(ctx,cameraX,cameraY){
+    // Mesmo desenho da bola elétrica do Mundo 1 (rastro, brilho e faíscas).
+    const bolas=projeteisMundo2.filter(p=>p.tipo==='bola').map(p=>({x:p.x,y:p.y,direcao:p.direcao,raio:11}));
+    desenharBolasOriginais(ctx,cameraX,cameraY,bolas);
+    for(const p of projeteisMundo2){
+        if(p.tipo!=='super')continue;
+        const x=p.x-cameraX, y=p.y-cameraY;
+        ctx.save();
+        ctx.imageSmoothingEnabled=false;
+        // O Mundo 1 utiliza o frame 16 como projétil independente.
+        // Espelhar a sprite para manter a mesma direção do disparo.
+        if(spriteSuperOndaMundo2.complete && spriteSuperOndaMundo2.naturalWidth>0){
+            const largura=330, altura=130;
+            if(p.direcao===-1){
+                ctx.translate(x,0);ctx.scale(-1,1);
+                ctx.drawImage(spriteSuperOndaMundo2,-largura/2,y-altura/2,largura,altura);
+            }else{
+                ctx.drawImage(spriteSuperOndaMundo2,x-largura/2,y-altura/2,largura,altura);
+            }
+        }else{
+            // Reserva visual se o recurso ainda estiver carregando.
+            ctx.fillStyle='rgba(56,189,248,0.65)';
+            ctx.fillRect(x-80,y-25,160,50);
+        }
+        ctx.restore();
+    }
+}
+const renderizadorBolasMundo1={lista:[]};
+function desenharBolasOriginais(ctx, cameraX, cameraY, bolas) {
+
+    for (const bola of bolas) {
+
+      const x = bola.x - cameraX;
+      const y = bola.y - cameraY;
+
+      const raio = bola.raio;
+
+      ctx.save();
+
+      ctx.globalCompositeOperation = "lighter";
+
+      // Rastro elétrico
+      const rastro = ctx.createLinearGradient(
+        x - bola.direcao * 35,
+        y,
+        x,
+        y
+      );
+
+      rastro.addColorStop(
+        0,
+        "rgba(59,130,246,0)"
+      );
+
+      rastro.addColorStop(
+        1,
+        "rgba(168,85,247,0.8)"
+      );
+
+      ctx.strokeStyle = rastro;
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+
+      ctx.beginPath();
+
+      ctx.moveTo(
+        x - bola.direcao * 20,
+        y
+      );
+
+      ctx.lineTo(x, y);
+      ctx.stroke();
+
+      // Brilho externo
+      const brilho =
+        ctx.createRadialGradient(
+          x, y, 0,
+          x, y, raio * 1.4
+        );
+
+      brilho.addColorStop(
+        0,
+        "rgba(255,255,255,1)"
+      );
+
+      brilho.addColorStop(
+        0.2,
+        "rgba(125,211,252,1)"
+      );
+
+      brilho.addColorStop(
+        0.5,
+        "rgba(168,85,247,0.8)"
+      );
+
+      brilho.addColorStop(
+        1,
+        "rgba(59,130,246,0)"
+      );
+
+      ctx.fillStyle = brilho;
+
+      ctx.beginPath();
+
+      ctx.arc(
+        x,
+        y,
+        raio * 1.15,
+        0,
+        Math.PI * 2
+      );
+
+      ctx.fill();
+
+      // Núcleo elétrico
+      ctx.fillStyle = "#ffffff";
+
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 18;
+
+      ctx.beginPath();
+
+      ctx.arc(
+        x,
+        y,
+        raio * 1.15,
+        0,
+        Math.PI * 2
+      );
+
+      ctx.fill();
+
+      // Faíscas elétricas
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#c084fc";
+      ctx.lineWidth = 2;
+
+      for (let i = 0; i < 5; i++) {
+
+        const angulo =
+          performance.now() / 150 +
+          i * Math.PI * 2 / 5;
+
+        const x1 =
+          x + Math.cos(angulo) * raio;
+
+        const y1 =
+          y + Math.sin(angulo) * raio;
+
+        const x2 =
+          x + Math.cos(angulo) *
+          (raio + 10);
+
+        const y2 =
+          y + Math.sin(angulo) *
+          (raio + 10);
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+  }
+
+// =====================================
+// CONTROLES TOUCH
+// =====================================
+
+function controlar(id, tecla) {
+
+    const botao =
+        document.getElementById(id);
+
+    botao.addEventListener(
+        "pointerdown",
+        evento => {
+
+            evento.preventDefault();
+
+            teclas[tecla] = true;
+
+            botao.setPointerCapture(
+                evento.pointerId
+            );
+
+        }
+    );
+
+    const soltar = () => {
+        teclas[tecla] = false;
+    };
+
+    botao.addEventListener(
+        "pointerup",
+        soltar
+    );
+
+    botao.addEventListener(
+        "pointercancel",
+        soltar
+    );
+
+    botao.addEventListener(
+        "lostpointercapture",
+        soltar
+    );
+
+}
+
+controlar("esquerda", "ArrowLeft");
+
+controlar("direita", "ArrowRight");
+
+controlar("pular", "Space");
+
+// =====================================
+// MUNDO 2 — CONTROLE DE ATAQUE
+// =====================================
+
+// Botão ATQ 1 no celular
+controlar("ataque1", "KeyJ");
+controlar("ataque2", "KeyK");
+
+controlar("recarregar", "KeyR");
+controlar("super", "KeyL");
+
+// =====================================
+// CONTROLES DO TECLADO
+// =====================================
+
+window.addEventListener(
+    "keydown",
+    evento => {
+
+        if ([
+            "ArrowLeft",
+            "ArrowRight",
+            "Space",
+            "KeyA",
+            "KeyD", "KeyJ", "KeyK", "KeyR", "KeyL", "Escape"
+        ].includes(evento.code)) {
+
+            evento.preventDefault();
+
+        }
+
+        if(evento.code==='Escape'&&!evento.repeat){mudarPausa();return;}
+        if(pausado)return;
+        teclas[evento.code] = true;
+
+    }
+);
+
+window.addEventListener(
+    "keyup",
+    evento => {
+
+        teclas[evento.code] = false;
+
+    }
+);
+
+window.addEventListener(
+    "blur",
+    () => {
+
+        Object.keys(teclas).forEach(
+            tecla => teclas[tecla] = false
+        );
+
+    }
+);
+
+// =====================================
+// LOOP PRINCIPAL DO MUNDO 2
+// =====================================
+
+function quadro(agora) {
+
+    const dt = Math.min(
+        Math.max(agora - ultimo, 0),
+        40
+    );
+
+    ultimo = agora;
+
+    const fator = dt / 16.6667;
+    if(pausado){requestAnimationFrame(quadro);return;}
+    if (SenhorDasSombras.chefe.derrotado && !cutsceneVitoriaAtiva && !cutsceneVitoriaConcluida) {
+        iniciarCutsceneVitoriaSombras();
+    }
+    const emCena = entradaChefeCorrendo || cutsceneChefeAtiva || cutsceneVitoriaAtiva || animacaoMorteChefeAtiva || cutsceneVitoriaConcluida;
+    // Congela física, inimigos e ataques, mas NÃO o desenho do mundo durante a cena.
+    recarregando = !emCena && podeAgir() && !!teclas.KeyR && heroi.noChao && !heroi.voando && !AnimacoesHeroi.atacando && !AnimacoesHeroi.superOndaAtiva && !AnimacoesHeroi.recebendoDano && energiaHeroi.valor < energiaHeroi.maxima;
+    document.getElementById('recarregar').classList.toggle('ativo', recarregando);
+    if (!emCena) {
+    if(podeAgir()){
+        if (!AnimacoesHeroi.superOndaAtiva && !AnimacoesHeroi.recebendoDano) energiaHeroi.valor=Math.min(energiaHeroi.maxima,energiaHeroi.valor+(recarregando?24:3)*dt/1000);
+        const atq2=!!teclas.KeyK;
+        if(!recarregando&&atq2&&!ataque2Anterior&&!heroi.voando&&!AnimacoesHeroi.atacando&&!AnimacoesHeroi.superOndaAtiva&&!AnimacoesHeroi.recebendoDano&&!AnimacoesHeroi.morrendo&&energiaHeroi.valor>=20){
+            energiaHeroi.valor-=20;
+            AnimacoesHeroi.iniciarAtaque('attack_02');
+        }
+        ataque2Anterior=atq2;
+        const sup=!!teclas.KeyL;
+        if(!recarregando&&sup&&!superAnterior&&!heroi.voando&&!AnimacoesHeroi.atacando&&!AnimacoesHeroi.superOndaAtiva&&!AnimacoesHeroi.recebendoDano&&!AnimacoesHeroi.morrendo){
+            if(energiaHeroi.valor>=energiaHeroi.maxima && AnimacoesHeroi.iniciarSuperOndaEletrica()){
+                energiaHeroi.valor=0;
+                superTempo=0;superLancou=false;
+            }
+        }
+        superAnterior=sup;
+    }
+    atualizarEnergiaUI();
+
+    // =====================================
+    // MOVIMENTO HORIZONTAL
+    // =====================================
+
+    const direita = !!(
+        teclas.ArrowRight ||
+        teclas.KeyD
+    );
+
+    const esquerda = !!(
+        teclas.ArrowLeft ||
+        teclas.KeyA
+    );
+
+    const direcao =
+        Number(direita) -
+        Number(esquerda);
+
+    heroi.vx = podeAgir() && !recarregando
+    ? direcao * 5
+    : 0;
+
+    heroi.x += heroi.vx * fator;
+
+    // LIMITES DO MUNDO
+
+    
+    // =====================================
+    // MUNDO 2 — LIMITES PROGRESSIVOS
+    // =====================================
+
+    // Identificar a área atual do herói
+    const indiceArea = Math.max(
+        0,
+        Math.min(3, Math.floor(heroi.x / 1200))
+    );
+
+    // Verificar quais áreas já foram concluídas
+    let ultimaAreaLiberada = 0;
+
+    for (let i = 0; i < 3; i++) {
+        if (AssassinosSombras.areaConcluida(i)) {
+            ultimaAreaLiberada = i + 1;
+        } else {
+            break;
+        }
+    }
+
+    window.AudioInterface?.portoes(ultimaAreaLiberada);
+    // Impedir entrada em áreas ainda bloqueadas
+    const limiteDireito =
+        Math.min(
+            Mundo2.largura - heroi.largura,
+            (ultimaAreaLiberada + 1) * 1200 -
+                heroi.largura
+        );
+
+    heroi.x = Math.max(
+        0,
+        Math.min(heroi.x, limiteDireito)
+    );
+
+
+    // =====================================
+    // PULO DUPLO
+    // =====================================
+
+    const pulo = !!teclas.Space && podeAgir() && !recarregando;
+
+    const novoPulo =
+        pulo && !puloAnterior;
+
+    if (novoPulo) {
+        if (heroi.voando) {
+            // Mesmo comando PULO desliga o disco e inicia a descida.
+            heroi.voando = false;
+            heroi.vy = 3;
+            heroi.pulosRestantes = 0;
+        } else if (heroi.noChao && heroi.pulosRestantes > 0) {
+            heroi.vy = -14;
+            heroi.noChao = false;
+            heroi.pulosRestantes--;
+        } else if (!heroi.noChao && heroi.vy >= 0 && heroi.pulosRestantes > 0) {
+            // Segundo toque SOMENTE durante a queda: voo elétrico.
+            heroi.voando = true;
+            heroi.vy = 0;
+            heroi.pulosRestantes = 0;
+        }
+    }
+
+    puloAnterior = pulo;
+
+    // =====================================
+    // GRAVIDADE
+    // =====================================
+
+    if (!heroi.noChao && !heroi.voando) {
+
+        heroi.vy = Math.min(
+            16,
+            heroi.vy +
+            Mundo2.gravidade * fator
+        );
+
+        heroi.y += heroi.vy * fator;
+
+        // COLISÃO COM O CHÃO
+
+        if (
+            heroi.y + heroi.altura >= 910
+        ) {
+
+            heroi.y =
+                910 - heroi.altura;
+
+            heroi.vy = 0;
+
+            heroi.noChao = true;
+
+            heroi.pulosRestantes = 2;
+
+        }
+
+    }
+
+    // =====================================
+    // MUNDO 2 — ATIVAR SOCO ELÉTRICO
+    // =====================================
+
+    // Detectar um novo pressionamento da tecla J
+    const ataquePressionado = !!teclas["KeyJ"] && podeAgir() && !recarregando && !heroi.voando && !AnimacoesHeroi.superOndaAtiva;
+
+    if (
+        ataquePressionado &&
+        !window.ataque1PressionadoAnterior
+    ) {
+        // Executar animação e combo de socos
+        AnimacoesHeroi.iniciarAtaque("attack");
+    }
+
+    // Evitar repetir o ataque enquanto
+    // a tecla estiver pressionada
+    window.ataque1PressionadoAnterior =
+        ataquePressionado;
+
+    // =====================================
+    // ATUALIZAR ANIMAÇÕES
+    // =====================================
+
+    // A bola é lançada uma única vez no frame central da animação.
+    if(AnimacoesHeroi.atacando&&AnimacoesHeroi.tipoAtaque==='attack_02'&&AnimacoesHeroi.frame>=4&&!AnimacoesHeroi.bolaMundo2Lancada){
+        criarProjetil('bola');
+        AnimacoesHeroi.bolaMundo2Lancada=true;
+    }
+    if(!AnimacoesHeroi.atacando)AnimacoesHeroi.bolaMundo2Lancada=false;
+    if(AnimacoesHeroi.superOndaAtiva){
+        superTempo+=dt;
+        if(superTempo>=800){
+            if(!superLancou){criarProjetil('super');superLancou=true;}
+            AnimacoesHeroi.superOndaAtiva=false;
+            AnimacoesHeroi.mudarEstado('idle');
+        }else{
+            AnimacoesHeroi.frame=Math.min(7,Math.floor(superTempo/100));
+        }
+    }
+    // A animação não deve avançar depois do disparo do frame 16.
+    if (recarregando && !AnimacoesHeroi.recebendoDano && energiaHeroi.valor < energiaHeroi.maxima) {
+        AnimacoesHeroi.mudarEstado('north');
+        AnimacoesHeroi.avancarAnimacao(dt,true);
+    } else {
+        AnimacoesHeroi.atualizar(heroi,dt);
+    }
+
+    // =====================================
+    // MUNDO 2 — DANO DO SOCO ELÉTRICO
+    // =====================================
+
+    // Obter a área de impacto do soco
+    const hitboxSoco = Combate.obterHitbox(
+        heroi,
+        AnimacoesHeroi
+    );
+
+    // Verificar se o soco atingiu um assassino
+    if (hitboxSoco) {
+
+        // Dano aos Assassinos das Sombras
+        AssassinosSombras.receberAtaque(
+            hitboxSoco,
+            hitboxSoco.idGolpe
+        );
+
+        // Dano ao Senhor das Sombras
+        SenhorDasSombras.receberAtaque(
+            hitboxSoco,
+            hitboxSoco.idGolpe
+        );
+    }
+
+    atualizarProjeteis(dt,fator);
+    // ATUALIZAR ASSASSINOS DAS SOMBRAS
+    // Reduzir o tempo de invulnerabilidade
+    vidaHeroi.tempoDano = Math.max(
+        0,
+        vidaHeroi.tempoDano - dt
+    );
+
+    // Guardar a vida antes de processar os ataques dos inimigos.
+    const vidaAntesDosAtaques = vidaHeroi.valor;
+
+    // Atualizar os Assassinos e permitir
+    // que seus golpes causem dano ao herói
+    AssassinosSombras.atualizar(
+        dt,
+        heroi,
+        vidaHeroi
+    );
+
+    // Liberar a entrada cinematográfica somente após o último assassino.
+    verificarEntradaSenhorDasSombras();
+
+    // =====================================
+    // MUNDO 2 — ATUALIZAR SENHOR DAS SOMBRAS
+    // =====================================
+
+    if (!gameOver && !entradaChefeCorrendo && !cutsceneChefeAtiva && vidaHeroi.valor > 0) {
+
+        SenhorDasSombras.atualizar(
+            dt,
+            heroi,
+            vidaHeroi
+        );
+
+    }
+
+    // =====================================
+    // MUNDO 2 — ANIMAÇÕES DE DANO E MORTE DO HERÓI
+    // =====================================
+    // As animações já estão definidas em AnimacoesHeroi;
+    // faltava acioná-las ao receber dano neste mundo.
+    if (!gameOver && vidaHeroi.valor <= 0) {
+        vidaHeroi.valor = 0;
+        if (!AnimacoesHeroi.morrendo) {
+            AnimacoesHeroi.iniciarMorte();
+            tempoMorte = 0;
+        }
+        tempoMorte += dt;
+        if (tempoMorte >= DURACAO_MORTE) {
+            mostrarGameOver();
+        }
+    } else if (!gameOver && vidaHeroi.valor < vidaAntesDosAtaques && vidaHeroi.valor > 0) {
+        AnimacoesHeroi.iniciarDano();
+    }
+
+    // =====================================
+    // MUNDO 2 — COLETAR CORAÇÕES
+    // =====================================
+
+    AudioInterface.coleta(AssassinosSombras.coracoes,()=>AssassinosSombras.atualizarCoracoes(heroi,vidaHeroi));
+
+    // Atualizar a barra após receber dano
+    atualizarHUDVida();
+    
+    } else if (animacaoMorteChefeAtiva) {
+        if (SenhorDasSombras.atualizarMorte(dt)) {
+            animacaoMorteChefeAtiva=false;
+            cutsceneVitoriaConcluida=true;
+            telaFase2Completa.style.display='flex';window.AudioInterface?.tocar("fase_completa");
+        }
+    } else if (entradaChefeCorrendo) {
+        // Durante a entrada somente a corrida do chefão avança; ninguém causa dano.
+        if (SenhorDasSombras.atualizarEntrada(dt, heroi)) {
+            iniciarDialogoSenhorDasSombras();
+        }
+    }
+
+    // =====================================
+    // MUNDO 2 — CÂMERA LIMITADA POR ÁREA
+    // =====================================
+
+    // Identificar a área em que o herói está
+    const areaCamera = Mundo2.obterArea(
+        heroi.x + heroi.largura / 2
+    );
+
+    // Limites horizontais da área atual
+    const inicioCamera = areaCamera.inicio;
+    const fimCamera = areaCamera.fim;
+
+    // Posição desejada da câmera
+    const cameraDesejada =
+        heroi.x - canvas.width * 0.35;
+
+    // Limitar a câmera dentro da área
+    const cameraX = Math.max(
+        inicioCamera,
+        Math.min(
+            fimCamera - canvas.width,
+            cameraDesejada
+        )
+    );
+
+    // Manter a altura original da câmera
+    const cameraY = 480;
+
+
+    // =====================================
+    // DESENHAR MUNDO 2
+    // =====================================
+
+    Mundo2.desenhar(
+        ctx,
+        cameraX,
+        cameraY
+    );
+
+    // =====================================
+    // DESENHAR SPRITES DO HERÓI
+    // =====================================
+
+    const desenhou =
+        AnimacoesHeroi.desenhar(
+            ctx,
+            heroi,
+            cameraX,
+            cameraY 
+        );
+
+        // =====================================
+        // MUNDO 2 — DESENHAR ASSASSINOS
+        // =====================================
+
+        AssassinosSombras.desenhar(ctx, cameraX, cameraY);
+
+        // =====================================
+        // MUNDO 2 — DESENHAR SENHOR DAS SOMBRAS
+        // =====================================
+
+        SenhorDasSombras.desenhar(
+            ctx,
+            cameraX,
+            cameraY,
+            cutsceneVitoriaAtiva || animacaoMorteChefeAtiva
+        );
+
+        // Sem esta chamada os projéteis eram atualizados, mas nunca apareciam.
+        desenharProjeteis(ctx,cameraX,cameraY);
+
+        // =====================================
+        // MUNDO 2 — DESENHAR CORAÇÕES
+        // =====================================
+
+        AssassinosSombras.desenharCoracoes(
+            ctx,
+            cameraX,
+            cameraY
+        );
+
+        
+    
+
+    // MARCADOR PROVISÓRIO
+    // CASO A SPRITE NÃO CARREGUE
+
+    if (!desenhou) {
+
+        ctx.fillStyle = "#39d9ff";
+
+        ctx.fillRect(
+            heroi.x - cameraX,
+            heroi.y - cameraY,
+            heroi.largura,
+            heroi.altura
+        );
+
+    }
+
+    // VERIFICAR CHECKPOINT DO MUNDO 2
+    if (!emCena) atualizarCheckpointMundo2();
+    window.AudioSombras?.atualizar(AssassinosSombras.lista, SenhorDasSombras.chefe, vidaHeroi.valor, dt, cameraX, canvas.width, emCena);
+    window.AudioHeroi?.atualizar({estado:AnimacoesHeroi.superOndaAtiva?'super_onda_eletrica':AnimacoesHeroi.estado,chao:heroi.noChao,vida:vidaHeroi.valor,golpe:AnimacoesHeroi.idGolpe,ativo:!emCena},dt);
+
+    requestAnimationFrame(quadro);
+
+}
+
+// =====================================
+// MUNDO 2 — REINICIAR NO CHECKPOINT
+// =====================================
+
+document
+    .getElementById("reiniciar")
+    .addEventListener("click", () => {
+
+        const areaSalva = carregarCheckpointMundo2();
+
+        sessionStorage.setItem(
+            "mundo2_reiniciar_checkpoint",
+            String(areaSalva)
+        );
+
+        window.location.reload();
+
+    });// =====================================
+// INICIAR JOGO
+// =====================================
+
+requestAnimationFrame(quadro);
+
+</script>
+    
+<!-- ENTRADA CINEMATOGRÁFICA DO MUNDO 2 -->
+
+<div id="entradaMundo2"></div>
+
+<style>
+    #entradaMundo2 {
+        position: fixed;
+        inset: 0;
+        background: #000;
+        opacity: 1;
+        pointer-events: none;
+        z-index: 9999;
+        transition: opacity 2s ease-in-out;
+    }
+</style>
+
+<script>
+    window.addEventListener("load", () => {
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+
+                document.getElementById(
+                    "entradaMundo2"
+                ).style.opacity = "0";
+
+            });
+        });
+
+        setTimeout(() => {
+
+            document.getElementById(
+                "entradaMundo2"
+            )?.remove();
+
+        }, 2300);
+    });
+</script>
+
+<script>window.AudioJogo?.iniciarAmbiente(2);</script>
+</body>
+</html>
