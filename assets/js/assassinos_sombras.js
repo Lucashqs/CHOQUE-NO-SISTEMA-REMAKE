@@ -718,6 +718,26 @@ window.AssassinosSombras = {
 
             }
 
+            // SUPER ONDA: deslocar progressivamente até o limite da área,
+            // sem permitir que a IA volte a perseguir durante o empurrão.
+            if (npc.empurraoOnda) {
+                const impulso = npc.empurraoOnda;
+                const anteriorX = npc.x;
+                npc.x += impulso.direcao * impulso.velocidade * fator;
+                this.limitarMovimento(npc);
+                // Nunca ultrapassar a borda visível da câmera no impacto.
+                npc.x = Math.max(impulso.limiteEsquerdo, Math.min(npc.x, impulso.limiteDireito - npc.largura));
+                this.mudarEstado(npc, "damage");
+                this.atualizarAnimacao(npc, dt);
+                const limite = impulso.direcao > 0
+                    ? impulso.limiteDireito - npc.largura
+                    : impulso.limiteEsquerdo;
+                if (Math.abs(npc.x - limite) < 0.01 || npc.x === anteriorX) {
+                    npc.empurraoOnda = null;
+                }
+                continue;
+            }
+
             // RECARGA DE ATAQUE
 
             npc.tempoRecarga = Math.max(
@@ -1129,12 +1149,19 @@ window.AssassinosSombras = {
                 const centroNpc =
                     npc.x + npc.largura / 2;
 
-                npc.x +=
-                    centroGolpe < centroNpc
-                        ? 12
-                        : -12;
-
-                this.limitarMovimento(npc);
+                // SUPER: inicia empurrão contínuo até a borda da área.
+                // O projétil desaparece no impacto; o inimigo continua deslizando.
+                if (hitbox.tipo === "super") {
+                    npc.empurraoOnda = {
+                        direcao: hitbox.direcao === -1 ? -1 : 1,
+                        velocidade: 18,
+                        limiteEsquerdo: Math.max(npc.limiteEsquerdo, hitbox.limiteEmpurraoEsquerdo ?? npc.limiteEsquerdo),
+                        limiteDireito: Math.min(npc.limiteDireito, hitbox.limiteEmpurraoDireito ?? npc.limiteDireito)
+                    };
+                } else {
+                    npc.x += centroGolpe < centroNpc ? 12 : -12;
+                    this.limitarMovimento(npc);
+                }
 
             }
 

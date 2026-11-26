@@ -67,26 +67,7 @@
         
         /* BOTÃO DE PAUSE */
 
-        #btnPause {
-            position: absolute;
-            top: 2%;
-            right: 2%;
-            z-index: 8;
-
-            padding: 8px 14px;
-
-            background: rgba(18, 60, 114, 0.9);
-            color: white;
-
-            border: 2px solid #38bdf8;
-            border-radius: 10px;
-
-            font-size: clamp(10px, 1.6cqw, 16px);
-            font-weight: bold;
-
-            cursor: pointer;
-            touch-action: manipulation;
-        }
+        #btnPause{position:absolute;top:2%;left:50%;right:auto;transform:translateX(-50%);z-index:8;box-sizing:border-box;width:min(110px,18cqw);height:clamp(24px,5cqw,36px);padding:0;display:flex;align-items:center;justify-content:center;background:rgba(18,60,114,.9);color:white;border:2px solid #38bdf8;border-radius:10px;font-size:clamp(10px,1.6cqw,16px);font-weight:bold;cursor:pointer;touch-action:manipulation;white-space:nowrap;}
 
         #btnPause:active {
             background: #1674bc;
@@ -688,6 +669,10 @@
           }
 
     </style>
+<link rel="stylesheet" href="botoes_neon.css">
+<script src="js/audio.js"></script>
+<script src="js/audio_interface.js"></script>
+<script src="js/audio_heroi.js"></script>
 </head>
 
 <body>
@@ -847,6 +832,7 @@
               <button id="pular">PULO</button>
               <button id="ataque1">ATQ 1</button>
               <button id="ataque2">ATQ 2</button>
+              <button id="recarregar" type="button">ENERGIA</button>
               <button id="superAtaque">SUPER ⚡</button>
 
             </div>
@@ -873,6 +859,7 @@
   <script src="js/combate.js"></script>
   <script src="js/inimigos.js"></script>
   <script src="js/chefao_raio_de_fogo.js"></script>
+  <script src="js/audio_raio_de_fogo.js"></script>
   <script src="js/cutscenes.js"></script>
   <script src="js/projeteis.js"></script>
   <script src="js/super_onda_eletrica.js"></script>
@@ -914,15 +901,8 @@
        MÚSICA DA FASE 1
     ===================================== */
 
-    const musicaFase = new Audio("audio/musica_abertura.mp3");
-
-    musicaFase.loop = true;
-    musicaFase.volume = 0.5;
-
     function iniciarMusicaFase() {
-        musicaFase.play().catch(erro => {
-            console.log("Áudio aguardando interação:", erro);
-        });
+        window.AudioJogo?.iniciarAmbiente(1);
     }
 
 
@@ -940,6 +920,7 @@
         if (gameOver) return;
 
         jogoPausado = pausar;
+        if (pausar) window.AudioJogo?.pausar(); else {window.AudioJogo?.retomar();window.AudioInterface?.tocar("botao");}
         menuPause.hidden = !pausar;
 
         // Soltar todos os controles pressionados
@@ -1138,6 +1119,7 @@
     let temporizadorJogoSalvo = null;
 
     function mostrarMensagemJogoSalvo() {
+window.AudioInterface?.tocar("checkpoint");
 
         const mensagem =
             document.getElementById("mensagemJogoSalvo");
@@ -1619,12 +1601,17 @@
 
 
 
+    function podeRecarregar() {
+      return !!teclas.KeyR && !jogoPausado && !aguardandoNome && !gameOver && vidaHeroi.valor > 0 && !Cutscenes.ativa && document.getElementById('telaFaseCompleta').hidden && Jogador.noChao && !Jogador.voando && !Jogador.subindoEscada && !AnimacoesHeroi.atacando && !AnimacoesHeroi.superOndaAtiva && !AnimacoesHeroi.recebendoDano && !AnimacoesHeroi.morrendo && Jogador.energia < Jogador.energiaMaxima;
+    }
+
     const botoes = {
       esquerda: "ArrowLeft",
       direita: "ArrowRight",
       subir: "ArrowUp",
       descer: "ArrowDown",
-      pular: "Space"
+      pular: "Space",
+      recarregar: "KeyR"
     };
 
     // Controles virtuais.
@@ -1647,7 +1634,7 @@
               if (
                 vidaHeroi.valor <= 0 ||
                 gameOver ||
-                jogoPausado ||
+                jogoPausado || podeRecarregar() ||
                 (window.Cutscenes && Cutscenes.ativa)
               ) {
                 return;
@@ -1688,7 +1675,7 @@
               if (
                 vidaHeroi.valor <= 0 ||
                 gameOver ||
-                jogoPausado
+                jogoPausado || podeRecarregar()
               ) {
                 return;
               }
@@ -1793,7 +1780,7 @@
         }
 
         if (
-          !e.repeat &&
+          !e.repeat && !podeRecarregar() &&
           e.code === "KeyJ"
         ) {
           AnimacoesHeroi.iniciarAtaque(
@@ -1802,7 +1789,7 @@
         }
 
         if (
-          !e.repeat &&
+          !e.repeat && !podeRecarregar() &&
           e.code === "KeyK"
         ) {
           AnimacoesHeroi.iniciarAtaque(
@@ -1815,7 +1802,7 @@
 
         if (
           !e.repeat &&
-          e.code === "KeyE" &&
+          e.code === "KeyE" && !podeRecarregar() &&
           !jogoPausado &&
           !(window.Cutscenes && Cutscenes.ativa)
         ) {
@@ -1885,7 +1872,7 @@
                 Cutscenes.dialogoAtual
             );
 
-            Cutscenes.avancarDialogo();
+            window.AudioInterface?.tocar("dialogo");Cutscenes.avancarDialogo();
         }
 
     });
@@ -1984,6 +1971,7 @@
       if (gameOver) return;
 
       gameOver = true;
+window.AudioInterface?.tocar("game_over");
 
       telaGameOver.classList.add(
         "visivel"
@@ -2005,10 +1993,10 @@
             return;
         }
 
-        const largura = 500;
+        const largura = Math.min(190, canvas.width * 0.20);
         const altura = 20;
-        const x = (canvas.width - largura) / 2;
-        const y = 25;
+        const x = canvas.width - largura - Math.max(8, canvas.width * 0.02) - 5;
+        const y = canvas.height * 0.09 + 15;
 
         const percentual = Math.max(
             0,
@@ -2018,9 +2006,9 @@
         ctx.save();
 
         ctx.textAlign = "center";
-        ctx.font = "bold 22px Arial";
+        ctx.font = "bold 14px Arial";
         ctx.fillStyle = "#ff9a3c";
-        ctx.fillText("RAIO DE FOGO", canvas.width / 2, y - 5);
+        ctx.fillText("RAIO DE FOGO", x + largura / 2, y - 5);
 
         // Fundo da barra
         ctx.fillStyle = "#252525";
@@ -2041,11 +2029,11 @@
         ctx.strokeRect(x, y + 10, largura, altura);
 
         // Quantidade de vida
-        ctx.font = "bold 14px Arial";
+        ctx.font = "bold 12px Arial";
         ctx.fillStyle = "#ffffff";
         ctx.fillText(
             RaioDeFogo.vida + " / " + RaioDeFogo.vidaMaxima + " HP",
-            canvas.width / 2,
+            x + largura / 2,
             y + 25
         );
 
@@ -2114,7 +2102,7 @@
             Math.floor(energiaAtualChefao) +
             " / " +
             energiaMaximaChefao,
-            canvas.width / 2,
+            x + largura / 2,
             yEnergia + 11
         );
 
@@ -2404,7 +2392,9 @@
           vidaHeroi.valor > 0 &&
           !gameOver
       ) {
-          Jogador.atualizarEnergia(dt);
+          if (!AnimacoesHeroi.superOndaAtiva && !AnimacoesHeroi.recebendoDano && !AnimacoesHeroi.morrendo && document.getElementById('telaFaseCompleta').hidden) {
+            Jogador.energia = Math.min(Jogador.energiaMaxima, Jogador.energia + (podeRecarregar() ? 24 : 3) * dt / 1000);
+          }
       }
 
 
@@ -2421,7 +2411,7 @@
         !gameOver
       ) {
         Jogador.atualizar(
-          teclas,
+          podeRecarregar() ? {} : teclas,
           Mundo1.obterPlataformas()
         );
       }
@@ -2486,6 +2476,7 @@
 
       const industrialConcluido =
         Inimigos.bairroIndustrialConcluido();
+      window.AudioInterface?.portoes(Number(avenidaConcluida)+Number(avenidaConcluida&&distritoConcluido)+Number(avenidaConcluida&&distritoConcluido&&industrialConcluido));
         
       
       /* =====================================
@@ -2692,17 +2683,24 @@
 
       if (window.SuperOndaEletrica) {
 
+          const antesOndaAudio = SuperOndaEletrica.tempo;
+          const ondaAtivaAudio = SuperOndaEletrica.ativo;
           SuperOndaEletrica.atualizar(
               dt,
               Jogador
           );
+          if(ondaAtivaAudio && antesOndaAudio < SuperOndaEletrica.cargaMs && SuperOndaEletrica.tempo >= SuperOndaEletrica.cargaMs) window.AudioHeroi?.disparo('super');
 
       }
 
-      AnimacoesHeroi.atualizar(
-        Jogador,
-        dt
-      );
+      const carregando = podeRecarregar();
+      document.getElementById('recarregar').classList.toggle('ativo', carregando);
+      if (carregando) {
+        AnimacoesHeroi.mudarEstado('north');
+        AnimacoesHeroi.avancarAnimacao(dt, true);
+      } else {
+        AnimacoesHeroi.atualizar(Jogador, dt);
+      }
 
       // Cada animacao attack_02 dispara
       // somente uma Fireball.
@@ -2723,6 +2721,7 @@
           AnimacoesHeroi.direcao
         );
 
+        window.AudioHeroi?.disparo('bola');
         fireballDisparada = true;
       }
 
@@ -2746,7 +2745,7 @@
             vidaHeroi
           );
           
-          Inimigos.atualizarCoracoes(Jogador, vidaHeroi);
+          AudioInterface.coleta(Inimigos.coracoes,()=>Inimigos.atualizarCoracoes(Jogador, vidaHeroi));
 
         }
 
@@ -2771,7 +2770,7 @@
           RaioDeFogo.iniciar();
 
           // Iniciar a cena de retorno
-          Cutscenes.iniciar("retorno_raio");
+          window.AudioInterface?.tocar("entrada_chefao");Cutscenes.iniciar("retorno_raio");
 
           console.log(
             "CUTSCENE DO RETORNO DO RAIO DE FOGO INICIADA!"
@@ -3027,6 +3026,7 @@
 
       atualizarHUD();
 
+      window.AudioHeroi?.atualizar({estado:AnimacoesHeroi.estado,chao:Jogador.noChao,vida:vidaHeroi.valor,golpe:AnimacoesHeroi.idGolpe,ativo:!Cutscenes.ativa && document.getElementById('telaFaseCompleta').hidden},dt);
       requestAnimationFrame(
         atualizar
       );
@@ -3570,6 +3570,7 @@
           if (transicaoMundo2Iniciada) return;
 
           transicaoMundo2Iniciada = true;
+          window.AudioJogo?.pararTudo();
 
           console.log(
               "TRANSIÇÃO CINEMATOGRÁFICA INICIADA!"
@@ -3594,5 +3595,6 @@
       }
   </script>
 
+<script>new MutationObserver(()=>{if(!document.getElementById("telaFaseCompleta").hidden) AudioInterface.tocar("fase_completa");}).observe(document.getElementById("telaFaseCompleta"),{attributes:true,attributeFilter:["hidden"]});</script>
 </body>
 </html>

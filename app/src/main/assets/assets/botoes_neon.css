@@ -1,0 +1,33 @@
+/* Modelo A: camada visual compartilhada. IDs e eventos originais preservados. */
+.jogo .controles {bottom:2%;left:2%;right:2%;width:auto;padding:0;gap:clamp(3px,0.8cqw,8px);justify-content:space-between;align-items:center;flex-wrap:nowrap;}
+.jogo .controles .grupo {display:contents;}
+.jogo .controles #direita {margin-right:auto;}
+.jogo button:is(#esquerda,#direita,#pular,#ataque1,#ataque2,#superAtaque,#super,#recarregar,#btnPause,#pausar,#btnContinuarJogo,#btnVoltarMenu,#reiniciar,#tentarNovamente,#voltarGameOver,#btnAvancarFase,#btnMenuFaseCompleta,#avancarMundo3,#voltarMenuVitoria,#voltarVitoria), .jogo button[id]:is(#esquerda,#direita,#pular,#ataque1,#ataque2,#superAtaque,#super,#recarregar,#btnPause,#pausar,#btnContinuarJogo,#btnVoltarMenu,#reiniciar,#tentarNovamente,#voltarGameOver,#btnAvancarFase,#btnMenuFaseCompleta,#avancarMundo3,#voltarMenuVitoria,#voltarVitoria):hover, .jogo button[id]:is(#esquerda,#direita,#pular,#ataque1,#ataque2,#superAtaque,#super,#recarregar,#btnPause,#pausar,#btnContinuarJogo,#btnVoltarMenu,#reiniciar,#tentarNovamente,#voltarGameOver,#btnAvancarFase,#btnMenuFaseCompleta,#avancarMundo3,#voltarMenuVitoria,#voltarVitoria):active {background:transparent var(--neon-img) center / contain no-repeat !important;border:0 !important;box-shadow:none !important;text-shadow:none;color:transparent !important;padding:0 !important;}
+.jogo .controles button:is(#esquerda,#direita,#pular,#ataque1,#ataque2,#superAtaque,#super,#recarregar,#btnPause,#pausar,#btnContinuarJogo,#btnVoltarMenu,#reiniciar,#tentarNovamente,#voltarGameOver,#btnAvancarFase,#btnMenuFaseCompleta,#avancarMundo3,#voltarMenuVitoria,#voltarVitoria) {flex:0 0 auto;width:clamp(30px,8cqw,76px);height:clamp(30px,8cqw,76px);min-width:0;min-height:0;max-width:none;touch-action:none;}
+.jogo button:is(#esquerda,#direita,#pular,#ataque1,#ataque2,#superAtaque,#super,#recarregar,#btnPause,#pausar,#btnContinuarJogo,#btnVoltarMenu,#reiniciar,#tentarNovamente,#voltarGameOver,#btnAvancarFase,#btnMenuFaseCompleta,#avancarMundo3,#voltarMenuVitoria,#voltarVitoria):active:not(:disabled), .jogo button:is(#esquerda,#direita,#pular,#ataque1,#ataque2,#superAtaque,#super,#recarregar,#btnPause,#pausar,#btnContinuarJogo,#btnVoltarMenu,#reiniciar,#tentarNovamente,#voltarGameOver,#btnAvancarFase,#btnMenuFaseCompleta,#avancarMundo3,#voltarMenuVitoria,#voltarVitoria).ativo:not(:disabled) {filter:brightness(1.35) drop-shadow(0 0 4px #00cfff);}
+.jogo button:is(#esquerda,#direita,#pular,#ataque1,#ataque2,#superAtaque,#super,#recarregar,#btnPause,#pausar,#btnContinuarJogo,#btnVoltarMenu,#reiniciar,#tentarNovamente,#voltarGameOver,#btnAvancarFase,#btnMenuFaseCompleta,#avancarMundo3,#voltarMenuVitoria,#voltarVitoria):disabled {opacity:.38;cursor:not-allowed;}
+.jogo button:is(#esquerda,#direita,#pular,#ataque1,#ataque2,#superAtaque,#super,#recarregar,#btnPause,#pausar,#btnContinuarJogo,#btnVoltarMenu,#reiniciar,#tentarNovamente,#voltarGameOver,#btnAvancarFase,#btnMenuFaseCompleta,#avancarMundo3,#voltarMenuVitoria,#voltarVitoria):focus-visible {outline:2px solid #fff;outline-offset:2px;}
+.jogo #btnPause:is(#esquerda,#direita,#pular,#ataque1,#ataque2,#superAtaque,#super,#recarregar,#btnPause,#pausar,#btnContinuarJogo,#btnVoltarMenu,#reiniciar,#tentarNovamente,#voltarGameOver,#btnAvancarFase,#btnMenuFaseCompleta,#avancarMundo3,#voltarMenuVitoria,#voltarVitoria),.jogo #pausar:is(#esquerda,#direita,#pular,#ataque1,#ataque2,#superAtaque,#super,#recarregar,#btnPause,#pausar,#btnContinuarJogo,#btnVoltarMenu,#reiniciar,#tentarNovamente,#voltarGameOver,#btnAvancarFase,#btnMenuFaseCompleta,#avancarMundo3,#voltarMenuVitoria,#voltarVitoria) {width:min(110px,18cqw);height:clamp(24px,5cqw,36px);}
+.jogo button:is(#btnContinuarJogo,#btnVoltarMenu,#reiniciar,#tentarNovamente,#voltarGameOver,#btnAvancarFase,#btnMenuFaseCompleta,#avancarMundo3,#voltarMenuVitoria,#voltarVitoria) {width:clamp(135px,34cqw,300px);height:clamp(30px,7cqw,60px);min-width:0;min-height:0;max-width:100%;touch-action:manipulation;}
+.jogo #voltarVitoria:is(#btnContinuarJogo,#btnVoltarMenu,#reiniciar,#tentarNovamente,#voltarGameOver,#btnAvancarFase,#btnMenuFaseCompleta,#avancarMundo3,#voltarMenuVitoria,#voltarVitoria) {height:clamp(26px,5.5cqw,50px);}
+.jogo #btnConfirmarNome {background:linear-gradient(#143b60,#061528);border:2px solid #38bdf8;box-shadow:inset 0 0 9px #087bc0;border-radius:8px;}
+#esquerda { --neon-img: url("sprites/botoes_neon/esquerda.png"); }
+#direita { --neon-img: url("sprites/botoes_neon/direita.png"); }
+#pular { --neon-img: url("sprites/botoes_neon/pulo.png"); }
+#ataque1 { --neon-img: url("sprites/botoes_neon/atq1.png"); }
+#ataque2 { --neon-img: url("sprites/botoes_neon/atq2.png"); }
+#superAtaque { --neon-img: url("sprites/botoes_neon/super_onda.png"); }
+#super { --neon-img: url("sprites/botoes_neon/super_onda.png"); }
+#recarregar { --neon-img: url("sprites/botoes_neon/energia.png"); }
+#btnPause { --neon-img: url("sprites/botoes_neon/pause.png"); }
+#pausar { --neon-img: url("sprites/botoes_neon/pause.png"); }
+#btnContinuarJogo { --neon-img: url("sprites/botoes_neon/continuar.png"); }
+#btnVoltarMenu { --neon-img: url("sprites/botoes_neon/voltar_menu.png"); }
+#reiniciar { --neon-img: url("sprites/botoes_neon/tentar_novamente.png"); }
+#tentarNovamente { --neon-img: url("sprites/botoes_neon/tentar_novamente.png"); }
+#voltarGameOver { --neon-img: url("sprites/botoes_neon/voltar_menu.png"); }
+#btnAvancarFase { --neon-img: url("sprites/botoes_neon/avancar.png"); }
+#btnMenuFaseCompleta { --neon-img: url("sprites/botoes_neon/voltar_menu.png"); }
+#avancarMundo3 { --neon-img: url("sprites/botoes_neon/avancar.png"); }
+#voltarMenuVitoria { --neon-img: url("sprites/botoes_neon/voltar_menu.png"); }
+#voltarVitoria { --neon-img: url("sprites/botoes_neon/voltar_menu.png"); }

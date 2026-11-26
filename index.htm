@@ -32,7 +32,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            animation: desaparecer 1.5s ease-in 5.5s forwards;
+            
         }
 
         /* LOGO APARECE PRIMEIRO */
@@ -96,6 +96,7 @@
         }
 
     </style>
+    <link rel="stylesheet" href="abertura/abertura.css">
 </head>
 
 <body>
@@ -112,14 +113,13 @@
         </div>
     </div>
 
-    <script>
-        // Após 5 segundos, iniciar a abertura
-        setTimeout(function () {
-            window.location.replace(
-                "abertura/index.html"
-            );
-        }, 7000);
-    </script>
+    <button id="btnContinuar" hidden>TOQUE PARA CONTINUAR</button>
+    <div id="container-abertura" hidden>
+        <video id="videoAbertura" playsinline preload="metadata" src="abertura/abertura.mp4"></video>
+        <button id="btnPular">PULAR ABERTURA</button>
+        <p id="avisoAbertura" hidden>Toque no vídeo para reproduzir o áudio.</p>
+    </div>
+    <script src="abertura/abertura.js"></script>
 
 </body>
 </html>
