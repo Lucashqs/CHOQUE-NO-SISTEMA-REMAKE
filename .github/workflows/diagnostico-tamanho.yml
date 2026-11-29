@@ -1,0 +1,66 @@
+name: Diagnostico de tamanho
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Analisar recursos
+        shell: bash
+        run: |
+          python3 - <<'PY' > diagnostico-tamanho.txt
+          from pathlib import Path
+          from collections import defaultdict
+          import hashlib
+          root = Path('.')
+          dest = Path('app/src/main/assets')
+          def files(p):
+              return [f for f in p.rglob('*') if f.is_file() and '.git' not in f.parts and not f.is_symlink()]
+          def mb(n): return f'{n/1024**2:.2f} MiB'
+          allfiles = files(root)
+          print('=== TAMANHOS ===')
+          for p in [Path('assets'), Path('abertura'), Path('app'), dest]:
+              print(p, mb(sum(f.stat().st_size for f in files(p))))
+          print('Repositorio:', mb(sum(f.stat().st_size for f in allfiles)))
+          # Simula a copia do workflow sem modificar arquivos.
+          merged = {str(f.relative_to(dest)): f for f in files(dest)}
+          original = set(merged)
+          copied = set()
+          for p in [Path('assets'), Path('abertura')]:
+              for f in files(p):
+                  merged[str(f)] = f
+                  copied.add(str(f))
+          for name in ['index.htm', 'logo_alencar.png']:
+              if Path(name).is_file():
+                  merged[name] = Path(name)
+                  copied.add(name)
+          print('\n=== ASSETS PREVISTOS APOS COPIA ===')
+          print('Total bruto:', mb(sum(f.stat().st_size for f in merged.values())))
+          print('\n=== 50 MAIORES ARQUIVOS PREVISTOS ===')
+          for name,f in sorted(merged.items(), key=lambda x:x[1].stat().st_size, reverse=True)[:50]:
+              print(mb(f.stat().st_size), name)
+          print('\n=== RECURSOS PREEXISTENTES NAO SOBRESCRITOS ===')
+          for name in sorted(original-copied): print(mb(merged[name].stat().st_size), name)
+          ext = defaultdict(int)
+          groups = defaultdict(list)
+          for name,f in merged.items():
+              ext[f.suffix.lower()] += f.stat().st_size
+              if f.stat().st_size:
+                  with f.open('rb') as stream: digest = hashlib.file_digest(stream,'sha256').hexdigest()
+                  groups[(f.stat().st_size,digest)].append(name)
+          print('\n=== TAMANHO POR EXTENSAO ===')
+          for e,n in sorted(ext.items(),key=lambda x:-x[1]): print(e,mb(n))
+          print('\n=== DUPLICATAS IDENTICAS NOS ASSETS PREVISTOS ===')
+          for (n,digest), names in sorted(groups.items(),key=lambda x:-x[0][0]):
+              if len(names)>1: print(mb(n), ' | '.join(names))
+          print('\nNota: estimativa bruta de assets, nao mede download compactado do AAB.')
+          PY
+          cat diagnostico-tamanho.txt
+      - name: Publicar relatorio
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostico-tamanho
+          path: diagnostico-tamanho.txt
