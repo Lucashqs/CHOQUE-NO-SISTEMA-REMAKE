@@ -38,36 +38,21 @@ jobs:
       - name: Preparar arquivos do jogo
         shell: bash
         run: |
-          set -e
-
-          echo "Preparando Choque no Sistema REMAKE..."
-
+          set -euo pipefail
           DESTINO="app/src/main/assets"
-
-          mkdir -p "$DESTINO"
-
-          # APRESENTAÇÃO DO ESTÚDIO
-          cp index.htm "$DESTINO/index.htm"
-          cp logo_alencar.png "$DESTINO/"
-
-          # ABERTURA CINEMATOGRÁFICA
-          mkdir -p "$DESTINO/abertura"
-          cp -R abertura/. "$DESTINO/abertura/"
-
-          # MENU PRINCIPAL E MUNDO 1
-          mkdir -p "$DESTINO/assets"
-          cp -R assets/. "$DESTINO/assets/"
-
-          # VERIFICAR ARQUIVOS
-          test -f "$DESTINO/index.htm"
-          test -f "$DESTINO/abertura/index.html"
-          test -f "$DESTINO/abertura/abertura.js"
-          test -f "$DESTINO/assets/index.html"
-          test -f "$DESTINO/assets/teste_mundo1.html"
-
-          echo "Arquivos preparados com sucesso!"
-
-          find "$DESTINO" -maxdepth 3 -type f
+          test -f index.htm
+          test -f abertura/abertura.mp4
+          test -f assets/teste_mundo3.html
+          rm -rf -- "$DESTINO"
+          mkdir -p "$DESTINO/abertura" "$DESTINO/assets"
+          cp index.htm logo_alencar.png "$DESTINO/"
+          rsync -a --exclude='*.zip' abertura/ "$DESTINO/abertura/"
+          rsync -a --exclude='/assets/' --exclude='/abertura/' --exclude='*.zip' assets/ "$DESTINO/assets/"
+          for arquivo in index.htm logo_alencar.png abertura/index.html abertura/abertura.js abertura/abertura.css abertura/abertura.mp4 assets/index.html assets/teste_mundo1.html assets/teste_mundo2.html assets/teste_mundo3.html assets/js/audio.js assets/js/mundo1.js assets/js/mundo2.js assets/js/mundo3.js assets/botoes_neon.css; do
+            test -s "$DESTINO/$arquivo" || { echo "Arquivo ausente: $arquivo"; exit 1; }
+          done
+          du -sh "$DESTINO" "$DESTINO/abertura" "$DESTINO/assets"
+          du -sb "$DESTINO" > tamanho-compilacao.txt
 
       # COMPILAR APK DE TESTE
       - name: Compilar APK Debug
@@ -108,6 +93,32 @@ jobs:
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+      - name: Relatorio de tamanho final
+        shell: bash
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import zipfile
+          with open('tamanho-compilacao.txt', 'a') as out:
+              for p in Path('app/build/outputs').rglob('*'):
+                  if p.suffix not in ('.apk', '.aab'):
+                      continue
+                  print(f'{p}: {p.stat().st_size / 1048576:.2f} MiB', file=out)
+                  if p.suffix == '.aab':
+                      with zipfile.ZipFile(p) as z:
+                          entries = [i for i in z.infolist() if i.filename.startswith('base/')]
+                          print(f'Base no AAB (compactado ZIP): {sum(i.compress_size for i in entries)/1048576:.2f} MiB', file=out)
+                          print('Nao equivale ao tamanho de download calculado pela Play Console.', file=out)
+          PYCODE
+          cat tamanho-compilacao.txt
+
+      - name: Publicar relatorio de tamanho
+        uses: actions/upload-artifact@v4
+        with:
+          name: tamanho-compilacao
+          path: tamanho-compilacao.txt
+          if-no-files-found: error
 
       # PUBLICAR APK DEBUG
       - name: Publicar APK Debug
